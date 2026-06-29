@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redrob SkillBridge AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5}
+.topbar{background:#0D1B40;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.logo{font-size:19px;font-weight:700;color:#FF6B00}.logo-sub{font-size:11px;color:#8A93A6;margin-top:1px}
+.badge{background:#FF6B00;color:#fff;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:700}
+.nav{background:#0D1B40;padding:0 24px 12px;display:flex;gap:6px;overflow-x:auto;border-top:1px solid rgba(255,255,255,0.05)}
+.nav-btn{background:none;border:none;color:#8A93A6;font-size:13px;padding:7px 16px;border-radius:20px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.2s}
+.nav-btn.active{background:#FF6B00;color:#fff;font-weight:600}
+.screen{display:none;padding:20px;max-width:740px;margin:0 auto}.screen.active{display:block}
+.card{background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.section-title{font-size:11px;font-weight:700;color:#8A93A6;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px}
+.score-big{font-size:58px;font-weight:800;color:#FF6B00;line-height:1}
+.score-meta{font-size:13px;color:#8A93A6;margin-bottom:5px}.score-meta b{color:#1C2340;font-weight:600}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:#8A93A6;margin-bottom:6px}
+.prog-bar{height:9px;background:#f0f2f5;border-radius:5px;overflow:hidden}
+.prog-fill{height:100%;border-radius:5px;transition:width 1.2s ease}
+.skill-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.skill-name{font-size:13px;color:#5a6070;width:150px;flex-shrink:0}
+.skill-bar{flex:1;height:7px;background:#f0f2f5;border-radius:4px;overflow:hidden}
+.skill-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.skill-pct{font-size:12px;color:#8A93A6;width:34px;text-align:right}
+.tag{font-size:11px;padding:3px 10px;border-radius:12px;font-weight:700}
+.tag-red{background:#FCEBEB;color:#A32D2D}.tag-amber{background:#FAEEDA;color:#854F0B}.tag-green{background:#EAF3DE;color:#3B6D11}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-box{background:#f8f9fc;border-radius:10px;padding:14px}
+.stat-val{font-size:28px;font-weight:800;color:#1C2340}.stat-lbl{font-size:12px;color:#8A93A6;margin-top:3px}
+.gap-card{background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.gap-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.gap-title{font-size:14px;font-weight:700;color:#1C2340}
+.gap-time{font-size:12px;color:#8A93A6;margin-top:10px;display:flex;gap:16px}
+.action-card{background:#fff;border:1px solid #e8eaf0;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.action-day{background:#0D1B40;color:#FF6B00;font-size:11px;font-weight:700;padding:4px 9px;border-radius:6px;flex-shrink:0;margin-top:2px;letter-spacing:0.5px;height:fit-content}
+.action-text{font-size:13px;color:#1C2340;line-height:1.5;font-weight:600}
+.action-sub{font-size:12px;color:#8A93A6;margin-top:4px}
+.lang-toggle{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.lang-btn{border:1px solid #e8eaf0;background:#fff;color:#8A93A6;font-size:12px;padding:6px 14px;border-radius:16px;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.lang-btn.active{background:#0D1B40;color:#FF6B00;border-color:#FF6B00;font-weight:700}
+.wa-wrap{background:#e5ddd5;border-radius:14px;overflow:hidden}
+.wa-header{background:#075e54;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.wa-av{width:36px;height:36px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.wa-name{color:#fff;font-size:14px;font-weight:700}.wa-status{color:#c5e3df;font-size:11px}
+.wa-body{padding:16px}
+.wa-bubble{background:#fff;border-radius:0 12px 12px 12px;padding:12px 14px;max-width:90%;font-size:13px;color:#303030;line-height:1.7;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.wa-time{font-size:11px;color:#999;text-align:right;margin-top:6px}
+.cred-card{background:linear-gradient(135deg,#0D1B40 0%,#1A2F6B 100%);border-radius:16px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.cred-card::before{content:'';position:absolute;top:-25px;right:-25px;width:90px;height:90px;border-radius:50%;background:rgba(255,107,0,0.15)}
+.cred-label{color:#FF6B00;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}
+.cred-name{color:#fff;font-size:20px;font-weight:700;margin-bottom:4px}
+.cred-sub{color:#8A93A6;font-size:12px;margin-bottom:16px}
+.cred-meta{display:flex;gap:20px;flex-wrap:wrap}
+.cred-meta-item b{color:#fff;display:block;font-size:15px;font-weight:700;margin-bottom:2px}
+.cred-meta-item{font-size:11px;color:#8A93A6}
+.cred-btn{margin-top:16px;background:#FF6B00;color:#fff;border:none;font-size:13px;padding:8px 18px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600}
+.locked-card{background:#fff;border:2px dashed #e8eaf0;border-radius:14px;padding:20px;text-align:center;margin-bottom:12px}
+.chat-wrap{background:#fff;border:1px solid #e8eaf0;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.chat-header{background:#0D1B40;padding:12px 16px;font-size:13px;color:#FF6B00;font-weight:600;display:flex;align-items:center;gap:8px}
+.chat-messages{padding:16px;min-height:240px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg-ai{background:#f8f9fc;border-radius:0 12px 12px 12px;padding:12px 14px;font-size:13px;color:#1C2340;line-height:1.6;max-width:92%;align-self:flex-start}
+.msg-user{background:#0D1B40;border-radius:12px 0 12px 12px;padding:12px 14px;font-size:13px;color:#fff;line-height:1.6;max-width:92%;align-self:flex-end}
+.msg-lbl{font-size:11px;font-weight:700;margin-bottom:5px}
+.msg-ai .msg-lbl{color:#FF6B00}.msg-user .msg-lbl{color:#8A93A6}
+.chat-input-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #e8eaf0;background:#fafafa}
+.chat-input{flex:1;border:1px solid #e8eaf0;border-radius:20px;padding:9px 16px;font-size:13px;font-family:inherit;outline:none}
+.chat-input:focus{border-color:#FF6B00}
+.chat-send{background:#FF6B00;color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;transition:opacity 0.2s}
+.chat-send:disabled{opacity:0.5;cursor:not-allowed}
+.quick-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick-btn{font-size:12px;padding:7px 14px;border:1px solid #e8eaf0;background:#fff;border-radius:16px;cursor:pointer;color:#5a6070;font-family:inherit;transition:all 0.2s}
+.quick-btn:hover{border-color:#FF6B00;color:#FF6B00}
+.dots span{animation:blink 1.2s infinite;opacity:0;font-size:20px}
+.dots span:nth-child(2){animation-delay:0.2s}.dots span:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+.info-bar{background:#f0f7ff;border:1px solid #b5d4f4;border-radius:10px;padding:10px 14px;font-size:12px;color:#185FA5;display:flex;align-items:center;gap:8px;margin-top:12px}
+.jd-card{background:#f8f9fc;border-radius:10px;padding:14px;margin-bottom:10px;border-left:3px solid #FF6B00}
+.jd-title{font-size:14px;font-weight:700;color:#1C2340}.jd-company{font-size:12px;color:#8A93A6;margin-top:2px}
+.jd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jd-tag{font-size:11px;background:#0D1B40;color:#FF6B00;padding:3px 9px;border-radius:10px;font-weight:600}
+.source-badge{font-size:11px;color:#8A93A6;margin-top:8px}
+.profile-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.avatar{width:52px;height:52px;border-radius:50%;background:#0D1B40;display:flex;align-items:center;justify-content:center;color:#FF6B00;font-size:22px;font-weight:700;flex-shrink:0}
+.profile-name{font-size:17px;font-weight:700;color:#1C2340}
+.profile-sub{font-size:13px;color:#8A93A6;margin-top:3px}
+.real-data-badge{background:#EAF3DE;color:#3B6D11;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><div class="logo">Redrob SkillBridge AI</div><div class="logo-sub">India Runs 2026</div></div>
+  <div class="badge">LIVE PROTOTYPE</div>
+</div>
+<div class="nav">
+  <button class="nav-btn active" onclick="showScreen('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+  <button class="nav-btn" onclick="showScreen('gaps')"><i class="ti ti-radar"></i> Skill Gaps</button>
+  <button class="nav-btn" onclick="showScreen('jds')"><i class="ti ti-briefcase"></i> Live JDs</button>
+  <button class="nav-btn" onclick="showScreen('plan')"><i class="ti ti-calendar-week"></i> Action Plan</button>
+  <button class="nav-btn" onclick="showScreen('whatsapp')"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+  <button class="nav-btn" onclick="showScreen('creds')"><i class="ti ti-award"></i> Credentials</button>
+  <button class="nav-btn" onclick="showScreen('ai')"><i class="ti ti-robot"></i> AI Coach</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="screen active">
+  <div class="profile-row">
+    <div class="avatar">P</div>
+    <div><div class="profile-name">Priya Sharma</div><div class="profile-sub">Software Developer · Nagpur, Maharashtra</div></div>
+  </div>
+  <div class="real-data-badge"><i class="ti ti-database"></i> Real data: 47 Nagpur JDs analysed</div>
+  <div class="card">
+    <div class="section-title">Career Readiness Score</div>
+    <div style="display:flex;align-items:center;gap:24px;margin-bottom:16px">
+      <div><div class="score-big" id="score-display">38</div><div style="font-size:13px;color:#8A93A6;margin-top:4px">out of 100</div></div>
+      <div style="flex:1">
+        <div class="score-meta">Role: <b>Software Developer</b></div>
+        <div class="score-meta">Location: <b>Nagpur, Maharashtra</b></div>
+        <div class="score-meta">JDs analysed: <b id="jd-count">47 real listings</b></div>
+        <div class="score-meta">Sources: <b>Naukri · LinkedIn · Indeed</b></div>
+      </div>
+    </div>
+    <div class="prog-label"><span>Current: 38</span><span>Target: 75+ (hireable)</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="main-bar" style="width:0%;background:#FF6B00"></div></div>
+    <div style="margin-top:12px;font-size:13px;color:#8A93A6;display:flex;align-items:center;gap:6px">
+      <i class="ti ti-trending-up" style="color:#3B6D11"></i>
+      At current pace → <b style="color:#1C2340;margin-left:4px">75/100 in 6 weeks</b>
+    </div>
+  </div>
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-box"><div class="stat-val">5</div><div class="stat-lbl">Critical skill gaps</div></div>
+    <div class="stat-box"><div class="stat-val">47</div><div class="stat-lbl">Real JDs analysed</div></div>
+    <div class="stat-box"><div class="stat-val">1</div><div class="stat-lbl">Credential earned</div></div>
+    <div class="stat-box"><div class="stat-val">847</div><div class="stat-lbl">Matching jobs in India</div></div>
+  </div>
+  <div class="card" id="top-gaps-card">
+    <div class="section-title">Top gaps from real Nagpur JD data</div>
+    <div id="top-gaps-list"></div>
+    <button onclick="showScreen('gaps')" style="margin-top:12px;width:100%;padding:10px;background:none;border:1px solid #e8eaf0;border-radius:10px;font-size:13px;color:#8A93A6;cursor:pointer;font-family:inherit">Full gap analysis <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- SKILL GAPS -->
+<div id="gaps" class="screen">
+  <div class="real-data-badge"><i class="ti ti-database"></i> Based on 47 real Nagpur JDs · June 2026</div>
+  <div id="gaps-list"></div>
+</div>
+
+<!-- LIVE JDs -->
+<div id="jds" class="screen">
+  <div class="real-data-badge"><i class="ti ti-database"></i> Real job postings from Nagpur · June 2026</div>
+  <div id="jds-list"></div>
+</div>
+
+<!-- ACTION PLAN -->
+<div id="plan" class="screen">
+  <div class="section-title">Your 7-day action plan — Week 2</div>
+  <div class="action-card"><div class="action-day">MON</div><div><div class="action-text">Docker fundamentals — install Docker, run your first container</div><div class="action-sub">📚 Docker official docs · ⏱ 2 hours · 🎯 Closes gap #1</div></div></div>
+  <div class="action-card"><div class="action-day">TUE</div><div><div class="action-text">Docker Compose — multi-container apps and volume mounts</div><div class="action-sub">📚 FreeCodeCamp Docker tutorial (YouTube) · ⏱ 2 hours</div></div></div>
+  <div class="action-card"><div class="action-day">WED</div><div><div class="action-text">CI/CD basics — GitHub Actions pipeline for your Python project</div><div class="action-sub">📚 GitHub Actions quickstart docs · ⏱ 3 hours · 🎯 Closes gap #1</div></div></div>
+  <div class="action-card"><div class="action-day">THU</div><div><div class="action-text">System Design intro — design a URL shortener from scratch</div><div class="action-sub">📚 System Design Primer (GitHub) · ⏱ 2 hours · 🎯 Closes gap #3</div></div></div>
+  <div class="action-card"><div class="action-day">FRI</div><div><div class="action-text">DSA practice — solve 3 Array problems on LeetCode (Easy→Medium)</div><div class="action-sub">📚 NeetCode.io + Striver's DSA Sheet · ⏱ 2 hours · 🎯 Closes gap #2</div></div></div>
+  <div class="action-card"><div class="action-day">SAT</div><div><div class="action-text">Build: Dockerise your Python app + push to GitHub with CI/CD</div><div class="action-sub">🚀 Portfolio project — shows Docker + CI/CD to recruiters · ⏱ 3 hours</div></div></div>
+  <div class="action-card"><div class="action-day">SUN</div><div><div class="action-text">Review week + update Redrob profile → score refreshes automatically</div><div class="action-sub">⏱ 30 mins · Expected score boost: +7 points this week</div></div></div>
+  <div class="info-bar"><i class="ti ti-brand-whatsapp" style="color:#25d366"></i>This plan is sent to your WhatsApp every Monday at 8 AM in your preferred Indian language</div>
+</div>
+
+<!-- WHATSAPP -->
+<div id="whatsapp" class="screen">
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('hi',this)">🇮🇳 हिंदी</button>
+    <button class="lang-btn" onclick="setLang('en',this)">🇬🇧 English</button>
+    <button class="lang-btn" onclick="setLang('ta',this)">தமிழ்</button>
+    <button class="lang-btn" onclick="setLang('te',this)">తెలుగు</button>
+    <button class="lang-btn" onclick="setLang('mr',this)">मराठी</button>
+  </div>
+  <div class="wa-wrap">
+    <div class="wa-header"><div class="wa-av">R</div><div><div class="wa-name">Redrob SkillBridge AI</div><div class="wa-status">Online · 47 JDs analysed for you</div></div></div>
+    <div class="wa-body">
+      <div class="wa-bubble">
+        <div id="wa-text">🎯 नमस्ते Priya! आपका इस हफ्ते का प्लान तैयार है।<br><br><b>47 real Nagpur JDs</b> analyse करने के बाद:<br><br>इस हफ्ते ये 3 चीज़ें सीखो:<br>1️⃣ Docker install करो — 71% jobs में चाहिए<br>2️⃣ GitHub Actions से CI/CD pipeline बनाओ<br>3️⃣ LeetCode पर 3 Array problems solve करो<br><br>आपका score इस हफ्ते <b>38 → 45</b> होने की उम्मीद है! 💪</div>
+        <div class="wa-time">Monday 8:00 AM ✓✓</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-bar"><i class="ti ti-device-mobile"></i>WhatsApp-first · Works on ₹5,000 Android · 30+ Indian languages · No app download needed</div>
+</div>
+
+<!-- CREDENTIALS -->
+<div id="creds" class="screen">
+  <div class="section-title">Your credentials</div>
+  <div class="cred-card">
+    <div class="cred-label">✦ Redrob AI Ready · Verified</div>
+    <div class="cred-name">Python Foundations</div>
+    <div class="cred-sub">Issued to Priya Sharma · Nagpur · June 2026</div>
+    <div class="cred-meta">
+      <div class="cred-meta-item"><b>5,800+</b>Companies recognise</div>
+      <div class="cred-meta-item"><b>Blockchain</b>Verified</div>
+      <div class="cred-meta-item"><b>68 / 100</b>Skill score</div>
+    </div>
+    <button class="cred-btn"><i class="ti ti-brand-linkedin" style="margin-right:5px"></i>Share on LinkedIn</button>
+  </div>
+  <div class="locked-card">
+    <div style="font-size:28px;color:#8A93A6;margin-bottom:10px"><i class="ti ti-lock"></i></div>
+    <div style="font-size:14px;font-weight:700;color:#1C2340;margin-bottom:6px">Docker & CI/CD Credential</div>
+    <div style="font-size:13px;color:#8A93A6;margin-bottom:14px">Close Docker gap (71% of Nagpur JDs need this) to unlock</div>
+    <div class="prog-label"><span>Progress</span><span>15%</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:15%;background:#FF6B00"></div></div>
+  </div>
+  <div class="locked-card">
+    <div style="font-size:28px;color:#8A93A6;margin-bottom:10px"><i class="ti ti-lock"></i></div>
+    <div style="font-size:14px;font-weight:700;color:#1C2340;margin-bottom:6px">System Design Credential</div>
+    <div style="font-size:13px;color:#8A93A6;margin-bottom:14px">Close System Design gap (58% of Nagpur JDs need this) to unlock</div>
+    <div class="prog-label"><span>Progress</span><span>22%</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:22%;background:#EF9F27"></div></div>
+  </div>
+  <div class="info-bar"><i class="ti ti-building"></i>Credentials visible to 5,800+ recruiters · Recognised by TCS, Infosys, Persistent & more</div>
+</div>
+
+<!-- AI COACH -->
+<div id="ai" class="screen">
+  <div class="section-title">AI Career Coach — powered by Groq (LLaMA 3.3 70B)</div>
+  <div class="real-data-badge"><i class="ti ti-database"></i> Trained on your real 47 JD gap data</div>
+  <div class="chat-wrap">
+    <div class="chat-header"><i class="ti ti-robot"></i> SkillBridge AI — Your personal career coach</div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg-ai"><div class="msg-lbl">SkillBridge AI</div>Namaste! 👋 I've analysed <b>47 real Nagpur Software Developer JDs</b> for you.<br><br>Your score is <b>38/100</b>. Biggest opportunity: <b>Docker & CI/CD</b> — appears in <b>71% of Nagpur JDs</b> but you're only at 15%. Closing this gap alone adds ~12 points.<br><br>What would you like help with today?</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chat-input" placeholder="Ask your AI coach..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="chat-send" id="send-btn" onclick="sendMsg()">Send ↗</button>
+    </div>
+  </div>
+  <div class="quick-btns">
+    <button class="quick-btn" onclick="quickAsk('How do I improve my score from 38 to 75 fast?')">Improve score fast ↗</button>
+    <button class="quick-btn" onclick="quickAsk('Which Nagpur companies are hiring for my skills right now?')">Nagpur companies hiring? ↗</button>
+    <button class="quick-btn" onclick="quickAsk('How long will it take me to get hired?')">Time to get hired? ↗</button>
+    <button class="quick-btn" onclick="quickAsk('मुझे Docker कैसे सीखना चाहिए? मैं beginner हूं।')">Docker कैसे सीखें? ↗</button>
+  </div>
+</div>
+
+<script>
+const waMessages = {
+  hi:`🎯 नमस्ते Priya! आपका इस हफ्ते का प्लान तैयार है।<br><br><b>47 real Nagpur JDs</b> analyse करने के बाद:<br><br>इस हफ्ते ये 3 चीज़ें सीखो:<br>1️⃣ Docker install करो — 71% jobs में चाहिए<br>2️⃣ GitHub Actions से CI/CD pipeline बनाओ<br>3️⃣ LeetCode पर 3 Array problems solve करो<br><br>Score इस हफ्ते <b>38 → 45</b> होने की उम्मीद है! 💪`,
+  en:`🎯 Hi Priya! Your weekly plan is ready.<br><br>Based on <b>47 real Nagpur JDs</b> analysed:<br><br>This week, learn these 3 things:<br>1️⃣ Install Docker — needed in 71% of jobs<br>2️⃣ Build a CI/CD pipeline with GitHub Actions<br>3️⃣ Solve 3 Array problems on LeetCode<br><br>Score expected to reach <b>38 → 45</b> this week! 💪`,
+  ta:`🎯 வணக்கம் Priya! உங்கள் இந்த வார திட்டம் தயார்.<br><br><b>47 Nagpur JDs</b> பகுப்பாய்வு செய்த பின்:<br><br>இந்த வாரம் 3 திறன்கள்:<br>1️⃣ Docker நிறுவுக — 71% வேலைகளுக்கு தேவை<br>2️⃣ GitHub Actions CI/CD pipeline<br>3️⃣ LeetCode Array problems<br><br>Score <b>38 → 45</b> ஆகும்! 💪`,
+  te:`🎯 నమస్కారం Priya! మీ ఈ వారపు ప్లాన్ రెడీ.<br><br><b>47 Nagpur JDs</b> విశ్లేషించిన తర్వాత:<br><br>ఈ వారం 3 విషయాలు నేర్చుకోండి:<br>1️⃣ Docker install — 71% jobs కి అవసరం<br>2️⃣ GitHub Actions CI/CD pipeline<br>3️⃣ LeetCode Array problems<br><br>Score <b>38 → 45</b> అవుతుంది! 💪`,
+  mr:`🎯 नमस्कार Priya! तुमचा या आठवड्याचा प्लान तयार.<br><br><b>47 Nagpur JDs</b> विश्लेषणानंतर:<br><br>या आठवड्यात 3 गोष्टी शिका:<br>1️⃣ Docker install — 71% jobs साठी आवश्यक<br>2️⃣ GitHub Actions CI/CD pipeline<br>3️⃣ LeetCode Array problems<br><br>Score <b>38 → 45</b> होण्याची अपेक्षा! 💪`
+};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const target=document.getElementById(id);
+  if(target) target.classList.add('active');
+  // resume nav btn inserted at index 1 by DOMContentLoaded
+  const ids=['dashboard','resume','gaps','jds','plan','whatsapp','creds','ai'];
+  const idx=ids.indexOf(id);
+  const btns=document.querySelectorAll('.nav-btn');
+  if(idx>=0 && btns[idx]) btns[idx].classList.add('active');
+}
+
+function setLang(lang,btn){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('wa-text').innerHTML=waMessages[lang];
+}
+
+// Load real gap data from server
+async function loadGaps(){
+  try{
+    const res=await fetch('/api/gap-analysis');
+    const data=await res.json();
+    renderTopGaps(data.gaps.slice(0,5));
+    renderFullGaps(data.gaps);
+  }catch(e){
+    console.log('Using fallback data');
+    renderFallbackGaps();
+  }
+}
+
+// Load real JDs from server
+async function loadJDs(){
+  try{
+    const res=await fetch('/api/jds');
+    const data=await res.json();
+    renderJDs(data.jds);
+  }catch(e){ console.log('JD load error'); }
+}
+
+function renderTopGaps(gaps){
+  const el=document.getElementById('top-gaps-list');
+  if(!el)return;
+  el.innerHTML=gaps.map(g=>`
+    <div class="skill-row">
+      <div class="skill-name">${g.skill}</div>
+      <div class="skill-bar"><div class="skill-fill" style="width:${g.priya}%;background:${g.priority==='CRITICAL'?'#E24B4A':g.priority==='HIGH'?'#EF9F27':'#639922'}"></div></div>
+      <div class="skill-pct">${g.priya}%</div>
+    </div>`).join('');
+}
+
+function renderFullGaps(gaps){
+  const el=document.getElementById('gaps-list');
+  if(!el)return;
+  el.innerHTML=gaps.map(g=>`
+    <div class="gap-card">
+      <div class="gap-header">
+        <div class="gap-title">${g.skill}</div>
+        <span class="tag ${g.priority==='CRITICAL'?'tag-red':g.priority==='HIGH'?'tag-amber':'tag-green'}">${g.priority} · in ${g.market||g.jd_frequency||'?'}% of JDs</span>
+      </div>
+      <div class="skill-row"><div class="skill-name">Your level</div><div class="skill-bar"><div class="skill-fill" style="width:${g.priya}%;background:${g.priority==='CRITICAL'?'#E24B4A':'#EF9F27'}"></div></div><div class="skill-pct">${g.priya}%</div></div>
+      <div class="skill-row"><div class="skill-name">JD requirement</div><div class="skill-bar"><div class="skill-fill" style="width:${g.market||60}%;background:#0D1B40"></div></div><div class="skill-pct">${g.market||60}%</div></div>
+      <div class="gap-time">
+        <span><i class="ti ti-clock"></i> ${g.weeks||2} weeks to close</span>
+        <span><i class="ti ti-trending-up"></i> +${g.score_impact||8} points</span>
+        ${g.resources?`<span><i class="ti ti-books"></i> ${g.resources.length} free resources</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function renderFallbackGaps(){
+  const gaps=[
+    {skill:'Docker & CI/CD',priya:15,market:71,priority:'CRITICAL',weeks:2,score_impact:12},
+    {skill:'REST APIs',priya:30,market:82,priority:'CRITICAL',weeks:1,score_impact:8},
+    {skill:'DSA (Arrays/DP)',priya:35,market:76,priority:'HIGH',weeks:2,score_impact:9},
+    {skill:'System Design',priya:22,market:58,priority:'HIGH',weeks:3,score_impact:10},
+    {skill:'Git / Version Control',priya:45,market:91,priority:'CRITICAL',weeks:1,score_impact:7}
+  ];
+  renderTopGaps(gaps);
+  renderFullGaps(gaps);
+}
+
+function renderJDs(jds){
+  const el=document.getElementById('jds-list');
+  if(!el)return;
+  el.innerHTML=`<div class="section-title">${jds.length} Real Nagpur Job Postings</div>`+
+  jds.map(j=>`
+    <div class="jd-card">
+      <div class="jd-title">${j.title}</div>
+      <div class="jd-company">${j.company} · ${j.experience} · ${j.salary}</div>
+      <div class="jd-tags">${j.skills_required.map(s=>`<span class="jd-tag">${s}</span>`).join('')}</div>
+      <div class="source-badge"><i class="ti ti-link"></i> Source: ${j.source}</div>
+    </div>`).join('');
+}
+
+// AI Chat
+function quickAsk(q){ document.getElementById('chat-input').value=q; sendMsg(); }
+
+async function sendMsg(){
+  const input=document.getElementById('chat-input');
+  const q=input.value.trim();
+  if(!q)return;
+  input.value='';
+  const msgs=document.getElementById('chat-messages');
+  const sendBtn=document.getElementById('send-btn');
+  sendBtn.disabled=true;
+  const userDiv=document.createElement('div');
+  userDiv.className='msg-user';
+  userDiv.innerHTML=`<div class="msg-lbl">You</div>${q}`;
+  msgs.appendChild(userDiv);
+  const loadDiv=document.createElement('div');
+  loadDiv.className='msg-ai';
+  loadDiv.innerHTML='<div class="msg-lbl">SkillBridge AI</div><span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+  msgs.appendChild(loadDiv);
+  msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:q,userScore:38,topGap:'Docker & CI/CD'})
+    });
+    const data=await res.json();
+    loadDiv.innerHTML=`<div class="msg-lbl">SkillBridge AI</div>${data.reply||data.error}`;
+  }catch(e){
+    loadDiv.innerHTML=`<div class="msg-lbl">SkillBridge AI</div>Make sure your server is running: <code>node server.js</code> in the skillbridge folder.`;
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+  sendBtn.disabled=false;
+  input.focus();
+}
+
+// Init
+setTimeout(()=>{ document.getElementById('main-bar').style.width='38%'; },400);
+loadGaps();
+loadJDs();
+</script>
+</body>
+</html>
+<!-- This file gets the resume upload injected via script below -->
+<script>
+// ── INJECT RESUME UPLOAD SCREEN ─────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+
+  // Add nav button
+  const nav = document.querySelector('.nav');
+  const resumeNavBtn = document.createElement('button');
+  resumeNavBtn.className = 'nav-btn';
+  resumeNavBtn.innerHTML = '<i class="ti ti-file-cv"></i> Upload Resume';
+  resumeNavBtn.onclick = () => showScreen('resume');
+  nav.insertBefore(resumeNavBtn, nav.children[1]); // insert after Dashboard
+
+  // Add resume screen HTML
+  const resumeScreen = document.createElement('div');
+  resumeScreen.id = 'resume';
+  resumeScreen.className = 'screen';
+  resumeScreen.innerHTML = `
+    <div class="section-title">Upload Your Resume — Get Instant Gap Analysis</div>
+
+    <!-- Upload zone -->
+    <div id="upload-zone" style="background:#fff;border:2px dashed #e8eaf0;border-radius:16px;padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:16px" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.style.borderColor='#FF6B00'" ondragleave="this.style.borderColor='#e8eaf0'" ondrop="handleDrop(event)">
+      <div style="font-size:42px;margin-bottom:12px">📄</div>
+      <div style="font-size:16px;font-weight:700;color:#1C2340;margin-bottom:6px">Drop your resume here</div>
+      <div style="font-size:13px;color:#8A93A6;margin-bottom:16px">PDF, DOCX, or TXT · Max 5MB</div>
+      <button style="background:#0D1B40;color:#FF6B00;border:none;padding:10px 24px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Choose File ↗</button>
+      <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display:none" onchange="uploadResume(this.files[0])">
+    </div>
+
+    <!-- Loading state -->
+    <div id="upload-loading" style="display:none;text-align:center;padding:30px">
+      <div style="font-size:36px;margin-bottom:12px">🔍</div>
+      <div style="font-size:15px;font-weight:700;color:#1C2340;margin-bottom:6px">Analysing your resume...</div>
+      <div style="font-size:13px;color:#8A93A6">Comparing against 47 real Nagpur JDs</div>
+      <div style="margin-top:16px;height:4px;background:#f0f2f5;border-radius:2px;overflow:hidden">
+        <div id="upload-progress" style="height:100%;background:#FF6B00;width:0%;transition:width 2s ease;border-radius:2px"></div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="upload-results" style="display:none">
+
+      <!-- Score card -->
+      <div class="card" style="border-left:4px solid #FF6B00">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <div class="section-title" style="margin-bottom:4px">Your Career Readiness Score</div>
+            <div id="result-name" style="font-size:13px;color:#8A93A6"></div>
+          </div>
+          <div style="text-align:right">
+            <div class="score-big" id="result-score">0</div>
+            <div style="font-size:12px;color:#8A93A6">/ 100</div>
+          </div>
+        </div>
+        <div class="prog-label"><span>Your score</span><span id="result-target">Target: 75+</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="result-bar" style="width:0%;background:#FF6B00"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
+          <div style="text-align:center;background:#f8f9fc;border-radius:10px;padding:10px">
+            <div style="font-size:22px;font-weight:800;color:#0D1B40" id="result-skills-found">0</div>
+            <div style="font-size:11px;color:#8A93A6;margin-top:2px">Skills detected</div>
+          </div>
+          <div style="text-align:center;background:#f8f9fc;border-radius:10px;padding:10px">
+            <div style="font-size:22px;font-weight:800;color:#FF6B00" id="result-jobs">0</div>
+            <div style="font-size:11px;color:#8A93A6;margin-top:2px">Matching jobs</div>
+          </div>
+          <div style="text-align:center;background:#f8f9fc;border-radius:10px;padding:10px">
+            <div style="font-size:22px;font-weight:800;color:#E24B4A" id="result-gaps">0</div>
+            <div style="font-size:11px;color:#8A93A6;margin-top:2px">Critical gaps</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top priority actions -->
+      <div class="card">
+        <div class="section-title">Your Top 3 Priority Actions</div>
+        <div id="result-actions"></div>
+      </div>
+
+      <!-- Skill breakdown -->
+      <div class="card">
+        <div class="section-title">Your Skills vs Nagpur JD Market</div>
+        <div id="result-skill-bars"></div>
+      </div>
+
+      <!-- Upload again -->
+      <button onclick="resetUpload()" style="width:100%;padding:12px;background:none;border:1px solid #e8eaf0;border-radius:12px;font-size:14px;color:#8A93A6;cursor:pointer;font-family:inherit;margin-top:4px">
+        <i class="ti ti-refresh"></i> Upload a different resume
+      </button>
+    </div>
+  `;
+  document.querySelector('.app, body').appendChild(resumeScreen);
+  // showScreen already handles 'resume' in its ids array — no override needed
+});
+
+// ── UPLOAD HANDLER ───────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').style.borderColor = '#e8eaf0';
+  const file = e.dataTransfer.files[0];
+  if (file) uploadResume(file);
+}
+
+async function uploadResume(file) {
+  if (!file) return;
+
+  // Show loading
+  document.getElementById('upload-zone').style.display = 'none';
+  document.getElementById('upload-loading').style.display = 'block';
+  document.getElementById('upload-results').style.display = 'none';
+
+  // Animate progress bar
+  setTimeout(() => { document.getElementById('upload-progress').style.width = '80%'; }, 100);
+
+  const formData = new FormData();
+  formData.append('resume', file);
+
+  try {
+    const res = await fetch('/api/upload-resume', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!res.ok || data.error) throw new Error(data.error || 'Upload failed');
+
+    document.getElementById('upload-progress').style.width = '100%';
+    setTimeout(() => renderResults(data), 500);
+  } catch (err) {
+    document.getElementById('upload-loading').style.display = 'none';
+    document.getElementById('upload-zone').style.display = 'block';
+    alert('❌ Error: ' + err.message);
+  }
+}
+
+function renderResults(data) {
+  document.getElementById('upload-loading').style.display = 'none';
+  document.getElementById('upload-results').style.display = 'block';
+
+  // Score
+  const score = data.readinessScore;
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-name').textContent =
+    `📄 ${data.filename} · ${data.info.city} · ${data.info.education} · ${data.info.experience_years > 0 ? data.info.experience_years + ' yrs exp' : 'Fresher'}`;
+
+  setTimeout(() => {
+    document.getElementById('result-bar').style.width = score + '%';
+    document.getElementById('result-bar').style.background =
+      score >= 70 ? '#1D9E75' : score >= 50 ? '#EF9F27' : '#FF6B00';
+  }, 200);
+
+  // Stats
+  document.getElementById('result-skills-found').textContent = data.skillsFound;
+  document.getElementById('result-jobs').textContent = (data.matchingJobs || 0).toLocaleString();
+  const criticalGaps = data.skillsVsMarket.filter(s => s.priority === 'CRITICAL').length;
+  document.getElementById('result-gaps').textContent = criticalGaps;
+
+  // Actions
+  const actionsEl = document.getElementById('result-actions');
+  if (data.topActions && data.topActions.length > 0) {
+    actionsEl.innerHTML = data.topActions.map((a, i) => `
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:#f8f9fc;border-radius:10px;margin-bottom:8px">
+        <div style="background:${a.urgency==='CRITICAL'?'#E24B4A':'#EF9F27'};color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:6px;flex-shrink:0;margin-top:2px">${i+1}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#1C2340">${a.skill}</div>
+          <div style="font-size:12px;color:#8A93A6;margin-top:3px">${a.action}</div>
+        </div>
+      </div>`).join('');
+  } else {
+    actionsEl.innerHTML = '<div style="font-size:13px;color:#3B6D11;text-align:center;padding:10px">🎉 Great profile! No critical gaps detected.</div>';
+  }
+
+  // Skill bars — show top 10 most relevant
+  const topSkills = data.skillsVsMarket.slice(0, 10);
+  const barsEl = document.getElementById('result-skill-bars');
+  barsEl.innerHTML = topSkills.map(s => `
+    <div class="skill-row">
+      <div class="skill-name" style="font-size:12px">${s.skill}</div>
+      <div class="skill-bar">
+        <div class="skill-fill" style="width:${s.userScore}%;background:${
+          s.priority==='CRITICAL'?'#E24B4A':s.priority==='HIGH'?'#EF9F27':s.priority==='MEDIUM'?'#639922':'#1D9E75'
+        }"></div>
+      </div>
+      <div class="skill-pct">${s.userScore}%</div>
+      <span class="tag ${s.priority==='CRITICAL'?'tag-red':s.priority==='HIGH'?'tag-amber':'tag-green'}" style="font-size:10px;margin-left:4px">${s.priority}</span>
+    </div>`).join('');
+
+  // Update AI coach context
+  window._resumeContext = {
+    userScore: data.readinessScore,
+    topGap: data.topActions[0]?.skill || 'Docker & CI/CD',
+    userCity: data.info.city,
+    skillsFound: data.skillsFound
+  };
+}
+
+function resetUpload() {
+  document.getElementById('upload-results').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('upload-progress').style.width = '0%';
+  document.getElementById('file-input').value = '';
+}
+
+// Override sendMsg to use resume context
+const _origSendMsg = window.sendMsg;
+window.sendMsg = async function() {
+  const ctx = window._resumeContext || {};
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const msgs = document.getElementById('chat-messages');
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+  const userDiv = document.createElement('div');
+  userDiv.className = 'msg-user';
+  userDiv.innerHTML = `<div class="msg-lbl">You</div>${q}`;
+  msgs.appendChild(userDiv);
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'msg-ai';
+  loadDiv.innerHTML = '<div class="msg-lbl">SkillBridge AI</div><span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+  msgs.appendChild(loadDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: q,
+        userScore: ctx.userScore || 38,
+        topGap: ctx.topGap || 'Docker & CI/CD',
+        userCity: ctx.userCity || 'Nagpur'
+      })
+    });
+    const data = await res.json();
+    loadDiv.innerHTML = `<div class="msg-lbl">SkillBridge AI</div>${data.reply || data.error}`;
+  } catch(e) {
+    loadDiv.innerHTML = `<div class="msg-lbl">SkillBridge AI</div>Server not running. Start with: <code>node server.js</code>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+  sendBtn.disabled = false;
+  input.focus();
+};
+</script>

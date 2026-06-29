@@ -1,0 +1,16 @@
+# Secret — never upload this
+.env
+
+# Dependencies
+node_modules/
+
+# Uploaded resumes (user data)
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
